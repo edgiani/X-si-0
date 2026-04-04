@@ -1,16 +1,14 @@
 CC = gcc
 CFLAGS = -Wall -std=c99
+LDFLAGS = -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
 
-# unde gaseste codul
-SRCS = src/main.c src/game_logic.c
-
-# cum se va numi executabilul
-TARGET = xsi0
+SRCS = src/main.c src/logica.c
+TARGET = Xsi0
 
 all: $(TARGET)
 
 $(TARGET): $(SRCS)
-	$(CC) $(CFLAGS) $(SRCS) -o $(TARGET)
+	$(CC) $(CFLAGS) $(SRCS) -o $(TARGET) $(LDFLAGS)
 
 clean:
 	rm -f $(TARGET)

@@ -1,5 +1,5 @@
-#ifndef GAME_LOGIC_H
-#define GAME_LOGIC_H
+#ifndef logica_h
+#define logica_h
 
 // starea curenta a jocului
 extern int board[9];

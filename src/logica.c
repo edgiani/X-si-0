@@ -1,4 +1,4 @@
-#include "game_logic.h"
+#include "logica.h"
 #include <stdbool.h>
 
 // 0 = gol, 1 = x, 2 = 0
