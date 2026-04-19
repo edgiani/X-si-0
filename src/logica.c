@@ -10,6 +10,8 @@ int currentPlayer = 1;
 // 0 = activ, 1 = x, 2 = 0, 3 = egal
 int gameState = 0;
 
+int winCell[3] = {-1, -1, -1};
+
 // indicii pentru combinatii castigatoare
 const int winLines[8][3] = {
     {0, 1, 2}, {3, 4, 5}, {6, 7, 8},
@@ -26,6 +28,10 @@ void checkWin(void) {
 
         if (board[a] != 0 && board[a] == board[b] && board[a] == board[c]) {
             gameState = board[a];
+            // save
+            winCell[0] = a;
+            winCell[1] = b;
+            winCell[2] = c;
             return;
         }
     }
@@ -49,10 +55,13 @@ void resetGame(void) {
     for (int i = 0; i < 9; i++) {
         board[i] = 0;
     }
-
     // reseteaza datele
     currentPlayer = 1;
     gameState = 0;
+    // clear casi
+    winCell[0] = -1;
+    winCell[1] = -1;
+    winCell[2] = -1;
 }
 
 void placeSymbol(int index) {

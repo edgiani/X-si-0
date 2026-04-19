@@ -52,6 +52,24 @@ int main(void) {
             }
         }
 
+        if (gameState == 1 || gameState == 2) {
+            // coordonatele primei si ultimei casi
+            int startRow = winCell[0] / 3;
+            int startCol = winCell[0] % 3;
+            int endRow = winCell[2] / 3;
+            int endCol = winCell[2] % 3;
+
+            // calcul centru
+            Vector2 startPos = { offsetX + startCol * cellSize + cellSize / 2.0f, offsetY + startRow * cellSize + cellSize / 2.0f };
+            Vector2 endPos = { offsetX + endCol * cellSize + cellSize / 2.0f, offsetY + endRow * cellSize + cellSize / 2.0f };
+
+            // alege culoarea
+            Color lineColor = (gameState == 1) ? BLUE : RED;
+
+            // trage linia
+            DrawLineEx(startPos, endPos, 10.0f, lineColor);
+        }
+
         EndDrawing();
     }
 
