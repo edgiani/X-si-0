@@ -26,6 +26,8 @@ int main(void) {
     int trackCurent = 0;
     PlayMusicStream(playlist[trackCurent]);
 
+    Sound sfxClick = LoadSound("src/audio/pop.mp3");
+
     // initializare generator numere random pentru AI
     srand(time(NULL));
 
@@ -55,6 +57,7 @@ int main(void) {
         if (appState == START) {
             // intrare din ecranul principal
             if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                PlaySound(sfxClick);
                 appState = MENIU_MOD;
             }
         } else if (appState == MENIU_MOD) {
@@ -65,9 +68,11 @@ int main(void) {
                 Rectangle btnAI = { 250, 460, 300, 60 };
 
                 if (CheckCollisionPointRec(mousePoint, btn1v1)) {
+                    PlaySound(sfxClick);
                     joacaAI = false;
                     appState = MENIU_FORMAT;
                 } else if (CheckCollisionPointRec(mousePoint, btnAI)) {
+                    PlaySound(sfxClick);
                     joacaAI = true;
                     appState = MENIU_DIFICULTATE; // mergi la meniu dificultate
                 }
@@ -81,12 +86,15 @@ int main(void) {
                 Rectangle btnGreu = { 250, 500, 300, 50 };
 
                 if (CheckCollisionPointRec(mousePoint, btnUsor)) {
+                    PlaySound(sfxClick);
                     dificultateAI = 1;
                     appState = MENIU_FORMAT;
                 } else if (CheckCollisionPointRec(mousePoint, btnMediu)) {
+                    PlaySound(sfxClick);
                     dificultateAI = 2;
                     appState = MENIU_FORMAT;
                 } else if (CheckCollisionPointRec(mousePoint, btnGreu)) {
+                    PlaySound(sfxClick);
                     dificultateAI = 3;
                     appState = MENIU_FORMAT;
                 }
@@ -100,14 +108,17 @@ int main(void) {
                 Rectangle btnBO5 = { 490, 400, 140, 60 };
 
                 if (CheckCollisionPointRec(mousePoint, btnBO1)) {
+                    PlaySound(sfxClick);
                     tintaVictorii = 1;
                     resetSeries();
                     appState = JOC;
                 } else if (CheckCollisionPointRec(mousePoint, btnBO3)) {
+                    PlaySound(sfxClick);
                     tintaVictorii = 2;
                     resetSeries();
                     appState = JOC;
                 } else if (CheckCollisionPointRec(mousePoint, btnBO5)) {
+                    PlaySound(sfxClick);
                     tintaVictorii = 3;
                     resetSeries();
                     appState = JOC;
@@ -118,6 +129,7 @@ int main(void) {
             if (joacaAI && currentPlayer == 2 && gameState == 0) {
                 // muta calculatorul
                 makeAIMove();
+                PlaySound(sfxClick);
                 mutareInCadru = true;
             } else {
                 // pune piesa jucatorul
@@ -133,6 +145,7 @@ int main(void) {
                         // daca clickul pica fix pe patrat, trimite indexul la logica
                         if (CheckCollisionPointRec(mousePoint, cellRect)) {
                             placeSymbol(i);
+                            PlaySound(sfxClick);
                             mutareInCadru = true;
                             break;
                         }
@@ -145,10 +158,12 @@ int main(void) {
                 bool seriaGata = (scorX >= tintaVictorii || scor0 >= tintaVictorii);
 
                 if(IsMouseButtonPressed(MOUSE_RIGHT_BUTTON)) {
+                    PlaySound(sfxClick);
                     appState = START;
                 }
 
                 if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && !seriaGata) {
+                    PlaySound(sfxClick);
                     resetGame();
                 }
             }
@@ -163,11 +178,15 @@ int main(void) {
             DrawText("Apasa click stanga pentru a continua", screenWidth / 2 - MeasureText("Apasa click stanga pentru a continua", 24) / 2, 450, 24, GRAY);
 
         } else if (appState == MENIU_MOD) {
+            Vector2 mousePoint = GetMousePosition();
             // afisare butoane mod
             DrawText("Alege modul de joc", screenWidth / 2 - MeasureText("Alege modul de joc", 30) / 2, 250, 30, GRAY);
 
             Rectangle btn1v1 = { 250, 380, 300, 60 };
             Rectangle btnAI = { 250, 460, 300, 60 };
+            // hover
+            if (CheckCollisionPointRec(mousePoint, btn1v1)) DrawRectangleRec(btn1v1, LIGHTGRAY);
+            if (CheckCollisionPointRec(mousePoint, btnAI)) DrawRectangleRec(btnAI, LIGHTGRAY);
 
             DrawRectangleLinesEx(btn1v1, 2, DARKGRAY);
             DrawText("1 vs 1 (Local)", btn1v1.x + btn1v1.width/2 - MeasureText("1 vs 1 (Local)", 24)/2, btn1v1.y + 18, 24, DARKGRAY);
@@ -176,12 +195,17 @@ int main(void) {
             DrawText("1 vs Calculator", btnAI.x + btnAI.width/2 - MeasureText("1 vs Calculator", 24)/2, btnAI.y + 18, 24, DARKGRAY);
 
         } else if (appState == MENIU_DIFICULTATE) {
+            Vector2 mousePoint = GetMousePosition();
             // afisare butoane dificultate AI
             DrawText("Alege dificultatea", screenWidth / 2 - MeasureText("Alege dificultatea", 30) / 2, 250, 30, GRAY);
 
             Rectangle btnUsor = { 250, 360, 300, 50 };
             Rectangle btnMediu = { 250, 430, 300, 50 };
             Rectangle btnGreu = { 250, 500, 300, 50 };
+
+            if (CheckCollisionPointRec(mousePoint, btnUsor)) DrawRectangleRec(btnUsor, LIGHTGRAY);
+            if (CheckCollisionPointRec(mousePoint, btnMediu)) DrawRectangleRec(btnMediu, LIGHTGRAY);
+            if (CheckCollisionPointRec(mousePoint, btnGreu)) DrawRectangleRec(btnGreu, LIGHTGRAY);
 
             DrawRectangleLinesEx(btnUsor, 2, DARKGRAY);
             DrawText("Usor (Random)", btnUsor.x + btnUsor.width/2 - MeasureText("Usor (Random)", 24)/2, btnUsor.y + 13, 24, DARKGRAY);
@@ -193,12 +217,17 @@ int main(void) {
             DrawText("Greu (Imposibil)", btnGreu.x + btnGreu.width/2 - MeasureText("Greu (Imposibil)", 24)/2, btnGreu.y + 13, 24, DARKGRAY);
 
         } else if (appState == MENIU_FORMAT) {
+            Vector2 mousePoint = GetMousePosition();
             // afisare butoane format
             DrawText("Alege formatul", screenWidth / 2 - MeasureText("Alege formatul", 30) / 2, 250, 30, GRAY);
 
             Rectangle btnBO1 = { 170, 400, 140, 60 };
             Rectangle btnBO3 = { 330, 400, 140, 60 };
             Rectangle btnBO5 = { 490, 400, 140, 60 };
+
+            if (CheckCollisionPointRec(mousePoint, btnBO1)) DrawRectangleRec(btnBO1, LIGHTGRAY);
+            if (CheckCollisionPointRec(mousePoint, btnBO3)) DrawRectangleRec(btnBO3, LIGHTGRAY);
+            if (CheckCollisionPointRec(mousePoint, btnBO5)) DrawRectangleRec(btnBO5, LIGHTGRAY);
 
             DrawRectangleLinesEx(btnBO1, 2, DARKGRAY);
             DrawText("BO1", btnBO1.x + btnBO1.width/2 - MeasureText("BO1", 24)/2, btnBO1.y + 18, 24, DARKGRAY);
@@ -210,6 +239,7 @@ int main(void) {
             DrawText("BO5", btnBO5.x + btnBO5.width/2 - MeasureText("BO5", 24)/2, btnBO5.y + 18, 24, DARKGRAY);
 
         } else if (appState == JOC) {
+            Vector2 mousePoint = GetMousePosition();
             // afiseaza scor
             const char* scorText = TextFormat("SCOR  X: %d  |  0: %d  (Tinta: %d)", scorX, scor0, tintaVictorii);
             DrawText(scorText, screenWidth / 2 - MeasureText(scorText, 28) / 2, 40, 28, DARKGRAY);
@@ -219,7 +249,11 @@ int main(void) {
                 int col = i % 3;
                 int x = offsetX + col * cellSize;
                 int y = offsetY + row * cellSize;
-
+                // hover
+                Rectangle cellRect = { x, y, cellSize, cellSize };
+                if (gameState == 0 && board[i] == 0 && CheckCollisionPointRec(mousePoint, cellRect)) {
+                    DrawRectangleRec(cellRect, LIGHTGRAY);
+                }
                 // desenam casa
                 DrawRectangleLines(x, y, cellSize, cellSize, DARKGRAY);
 
@@ -267,7 +301,8 @@ int main(void) {
 
         EndDrawing();
     }
-
+    // free audio
+    UnloadSound(sfxClick);
     for(int i = 0; i < 4; i++) UnloadMusicStream(playlist[i]);
     CloseAudioDevice();
 
