@@ -1,13 +1,18 @@
 #include "raylib.h"
 #include "logica.h"
+#include <stdlib.h>
+#include <time.h>
 
-typedef enum { START, MENIU_MOD, MENIU_FORMAT, JOC } AppState;
+typedef enum { START, MENIU_MOD, MENIU_DIFICULTATE, MENIU_FORMAT, JOC } AppState;
 
 int main(void) {
     const int screenWidth = 600;
     const int screenHeight = 600;
     InitWindow(screenWidth, screenHeight, "X si 0");
     SetTargetFPS(60);
+
+    // initializare generator numere random pentru AI
+    srand(time(NULL));
 
     int cellSize = 150;
     int offsetX = (screenWidth - (cellSize * 3)) / 2;
@@ -38,6 +43,25 @@ int main(void) {
                     appState = MENIU_FORMAT;
                 } else if (CheckCollisionPointRec(mousePoint, btnAI)) {
                     joacaAI = true;
+                    appState = MENIU_DIFICULTATE; // mergi la meniu dificultate
+                }
+            }
+        } else if (appState == MENIU_DIFICULTATE) {
+            // alege dificultatea AI-ului
+            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                Vector2 mousePoint = GetMousePosition();
+                Rectangle btnUsor = { 150, 260, 300, 50 };
+                Rectangle btnMediu = { 150, 330, 300, 50 };
+                Rectangle btnGreu = { 150, 400, 300, 50 };
+
+                if (CheckCollisionPointRec(mousePoint, btnUsor)) {
+                    dificultateAI = 1;
+                    appState = MENIU_FORMAT;
+                } else if (CheckCollisionPointRec(mousePoint, btnMediu)) {
+                    dificultateAI = 2;
+                    appState = MENIU_FORMAT;
+                } else if (CheckCollisionPointRec(mousePoint, btnGreu)) {
+                    dificultateAI = 3;
                     appState = MENIU_FORMAT;
                 }
             }
@@ -64,41 +88,42 @@ int main(void) {
                 }
             }
         } else if (appState == JOC) {
-            // pune piesa
-            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && gameState == 0) {
-                Vector2 mousePoint = GetMousePosition();
+            // mutare AI sau jucator
+            if (joacaAI && currentPlayer == 2 && gameState == 0) {
+                // muta calculatorul
+                makeAIMove();
+                mutareInCadru = true;
+            } else {
+                // pune piesa jucatorul
+                if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && gameState == 0) {
+                    Vector2 mousePoint = GetMousePosition();
 
-                // verifica pe care din cele 9 casi ai dat click
-                for (int i = 0; i < 9; i++) {
-                    int row = i / 3;
-                    int col = i % 3;
-                    Rectangle cellRect = { offsetX + col * cellSize, offsetY + row * cellSize, cellSize, cellSize };
+                    // verifica pe care din cele 9 casi ai dat click
+                    for (int i = 0; i < 9; i++) {
+                        int row = i / 3;
+                        int col = i % 3;
+                        Rectangle cellRect = { offsetX + col * cellSize, offsetY + row * cellSize, cellSize, cellSize };
 
-                    // daca clickul pica fix pe patrat, trimite indexul la logica
-                    if (CheckCollisionPointRec(mousePoint, cellRect)) {
-                        placeSymbol(i);
-                        mutareInCadru = true;
-                        break;
+                        // daca clickul pica fix pe patrat, trimite indexul la logica
+                        if (CheckCollisionPointRec(mousePoint, cellRect)) {
+                            placeSymbol(i);
+                            mutareInCadru = true;
+                            break;
+                        }
                     }
                 }
             }
 
-            // verificare final runda/serie (doar daca nu s-a apasat in acest cadru pentru piesa)
+            // verificare final runda/serie
             if (gameState != 0 && !mutareInCadru) {
                 bool seriaGata = (scorX >= tintaVictorii || scor0 >= tintaVictorii);
-                if (seriaGata) {
-                    // intoarcere la ecranul de start doar la click dreapta
-                    if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON)) {
-                        appState = START;
-                    }
-                } else {
-                    // continuare serie la click stanga sau renuntare la click dreapta
-                    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-                        resetGame();
-                    }
-                    if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON)) {
-                        appState = START;
-                    }
+
+                if(IsMouseButtonPressed(MOUSE_RIGHT_BUTTON)) {
+                    appState = START;
+                }
+
+                if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && !seriaGata) {
+                    resetGame();
                 }
             }
         }
@@ -107,7 +132,7 @@ int main(void) {
         ClearBackground(RAYWHITE);
 
         if (appState == START) {
-            // ecran de start, centreaza textul pe ecran
+            // ecran de start
             DrawText("X si 0", screenWidth / 2 - MeasureText("X si 0", 60) / 2, 180, 60, DARKGRAY);
             DrawText("Apasa click stanga pentru a continua", screenWidth / 2 - MeasureText("Apasa click stanga pentru a continua", 20) / 2, 350, 20, GRAY);
 
@@ -123,6 +148,23 @@ int main(void) {
 
             DrawRectangleLinesEx(btnAI, 2, DARKGRAY);
             DrawText("1 vs Calculator", btnAI.x + btnAI.width/2 - MeasureText("1 vs Calculator", 20)/2, btnAI.y + 20, 20, DARKGRAY);
+
+        } else if (appState == MENIU_DIFICULTATE) {
+            // afisare butoane dificultate AI
+            DrawText("Alege dificultatea", screenWidth / 2 - MeasureText("Alege dificultatea", 24) / 2, 180, 24, GRAY);
+
+            Rectangle btnUsor = { 150, 260, 300, 50 };
+            Rectangle btnMediu = { 150, 330, 300, 50 };
+            Rectangle btnGreu = { 150, 400, 300, 50 };
+
+            DrawRectangleLinesEx(btnUsor, 2, DARKGRAY);
+            DrawText("Usor (Random)", btnUsor.x + btnUsor.width/2 - MeasureText("Usor (Random)", 20)/2, btnUsor.y + 15, 20, DARKGRAY);
+
+            DrawRectangleLinesEx(btnMediu, 2, DARKGRAY);
+            DrawText("Mediu", btnMediu.x + btnMediu.width/2 - MeasureText("Mediu", 20)/2, btnMediu.y + 15, 20, DARKGRAY);
+
+            DrawRectangleLinesEx(btnGreu, 2, DARKGRAY);
+            DrawText("Greu (Imposibil)", btnGreu.x + btnGreu.width/2 - MeasureText("Greu (Imposibil)", 20)/2, btnGreu.y + 15, 20, DARKGRAY);
 
         } else if (appState == MENIU_FORMAT) {
             // afisare butoane format
