@@ -1,7 +1,7 @@
 #include "raylib.h"
 #include "logica.h"
 
-typedef enum { MENIU, JOC } AppState;
+typedef enum { START, MENIU_MOD, MENIU_FORMAT, JOC } AppState;
 
 int main(void) {
     const int screenWidth = 600;
@@ -13,16 +13,58 @@ int main(void) {
     int offsetX = (screenWidth - (cellSize * 3)) / 2;
     int offsetY = (screenHeight - (cellSize * 3)) / 2;
 
-    AppState appState = MENIU;
+    AppState appState = START;
+    bool joacaAI = false;
 
     while (!WindowShouldClose()) {
+        // flag pentru a preveni resetarea instantanee in acelasi cadru
+        bool mutareInCadru = false;
 
-        if (appState == MENIU) {
+        // update state
+        if (appState == START) {
+            // intrare din ecranul principal
             if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-                resetGame();
-                appState = JOC; // schimba state
+                appState = MENIU_MOD;
+            }
+        } else if (appState == MENIU_MOD) {
+            // alege 1v1 sau AI
+            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                Vector2 mousePoint = GetMousePosition();
+                Rectangle btn1v1 = { 150, 280, 300, 60 };
+                Rectangle btnAI = { 150, 360, 300, 60 };
+
+                if (CheckCollisionPointRec(mousePoint, btn1v1)) {
+                    joacaAI = false;
+                    appState = MENIU_FORMAT;
+                } else if (CheckCollisionPointRec(mousePoint, btnAI)) {
+                    joacaAI = true;
+                    appState = MENIU_FORMAT;
+                }
+            }
+        } else if (appState == MENIU_FORMAT) {
+            // alege numarul de runde
+            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                Vector2 mousePoint = GetMousePosition();
+                Rectangle btnBO1 = { 100, 320, 120, 50 };
+                Rectangle btnBO3 = { 240, 320, 120, 50 };
+                Rectangle btnBO5 = { 380, 320, 120, 50 };
+
+                if (CheckCollisionPointRec(mousePoint, btnBO1)) {
+                    tintaVictorii = 1;
+                    resetSeries();
+                    appState = JOC;
+                } else if (CheckCollisionPointRec(mousePoint, btnBO3)) {
+                    tintaVictorii = 2;
+                    resetSeries();
+                    appState = JOC;
+                } else if (CheckCollisionPointRec(mousePoint, btnBO5)) {
+                    tintaVictorii = 3;
+                    resetSeries();
+                    appState = JOC;
+                }
             }
         } else if (appState == JOC) {
+            // pune piesa
             if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && gameState == 0) {
                 Vector2 mousePoint = GetMousePosition();
 
@@ -35,24 +77,74 @@ int main(void) {
                     // daca clickul pica fix pe patrat, trimite indexul la logica
                     if (CheckCollisionPointRec(mousePoint, cellRect)) {
                         placeSymbol(i);
+                        mutareInCadru = true;
                         break;
                     }
                 }
             }
 
-            if (gameState != 0 && IsMouseButtonPressed(MOUSE_RIGHT_BUTTON)) {
-                appState = MENIU;
+            // verificare final runda/serie (doar daca nu s-a apasat in acest cadru pentru piesa)
+            if (gameState != 0 && !mutareInCadru) {
+                bool seriaGata = (scorX >= tintaVictorii || scor0 >= tintaVictorii);
+                if (seriaGata) {
+                    // intoarcere la ecranul de start doar la click dreapta
+                    if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON)) {
+                        appState = START;
+                    }
+                } else {
+                    // continuare serie la click stanga sau renuntare la click dreapta
+                    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                        resetGame();
+                    }
+                    if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON)) {
+                        appState = START;
+                    }
+                }
             }
         }
+
         BeginDrawing();
         ClearBackground(RAYWHITE);
 
-        if (appState == MENIU) {
-            // ecran de start, centreaza textulpe ecran)
+        if (appState == START) {
+            // ecran de start, centreaza textul pe ecran
             DrawText("X si 0", screenWidth / 2 - MeasureText("X si 0", 60) / 2, 180, 60, DARKGRAY);
-            DrawText("Apasa click stanga pentru a juca", screenWidth / 2 - MeasureText("Apasa click stanga pentru a juca", 20) / 2, 350, 20, GRAY);
+            DrawText("Apasa click stanga pentru a continua", screenWidth / 2 - MeasureText("Apasa click stanga pentru a continua", 20) / 2, 350, 20, GRAY);
 
-        } else if (appState == JOC){
+        } else if (appState == MENIU_MOD) {
+            // afisare butoane mod
+            DrawText("Alege modul de joc", screenWidth / 2 - MeasureText("Alege modul de joc", 24) / 2, 200, 24, GRAY);
+
+            Rectangle btn1v1 = { 150, 280, 300, 60 };
+            Rectangle btnAI = { 150, 360, 300, 60 };
+
+            DrawRectangleLinesEx(btn1v1, 2, DARKGRAY);
+            DrawText("1 vs 1 (Local)", btn1v1.x + btn1v1.width/2 - MeasureText("1 vs 1 (Local)", 20)/2, btn1v1.y + 20, 20, DARKGRAY);
+
+            DrawRectangleLinesEx(btnAI, 2, DARKGRAY);
+            DrawText("1 vs Calculator", btnAI.x + btnAI.width/2 - MeasureText("1 vs Calculator", 20)/2, btnAI.y + 20, 20, DARKGRAY);
+
+        } else if (appState == MENIU_FORMAT) {
+            // afisare butoane format
+            DrawText("Alege formatul", screenWidth / 2 - MeasureText("Alege formatul", 24) / 2, 200, 24, GRAY);
+
+            Rectangle btnBO1 = { 100, 320, 120, 50 };
+            Rectangle btnBO3 = { 240, 320, 120, 50 };
+            Rectangle btnBO5 = { 380, 320, 120, 50 };
+
+            DrawRectangleLinesEx(btnBO1, 2, DARKGRAY);
+            DrawText("BO1", btnBO1.x + btnBO1.width/2 - MeasureText("BO1", 20)/2, btnBO1.y + 15, 20, DARKGRAY);
+
+            DrawRectangleLinesEx(btnBO3, 2, DARKGRAY);
+            DrawText("BO3", btnBO3.x + btnBO3.width/2 - MeasureText("BO3", 20)/2, btnBO3.y + 15, 20, DARKGRAY);
+
+            DrawRectangleLinesEx(btnBO5, 2, DARKGRAY);
+            DrawText("BO5", btnBO5.x + btnBO5.width/2 - MeasureText("BO5", 20)/2, btnBO5.y + 15, 20, DARKGRAY);
+
+        } else if (appState == JOC) {
+            // afiseaza scor
+            const char* scorText = TextFormat("SCOR  X: %d  |  0: %d  (Tinta: %d)", scorX, scor0, tintaVictorii);
+            DrawText(scorText, screenWidth / 2 - MeasureText(scorText, 20) / 2, 30, 20, DARKGRAY);
 
             for (int i = 0; i < 9; i++) {
                 int row = i / 3;
@@ -89,8 +181,19 @@ int main(void) {
                 // trage linia
                 DrawLineEx(startPos, endPos, 10.0f, lineColor);
             }
-            if (gameState != 0){
-                DrawText("Click dreapta pentru a reveni la meniu", screenWidth / 2 - MeasureText("Click dreapta pentru a reveni la meniu", 20) / 2, 550, 20, DARKGRAY);
+
+            // texte final meci
+            if (gameState != 0) {
+                bool seriaGata = (scorX >= tintaVictorii || scor0 >= tintaVictorii);
+                if (seriaGata) {
+                    const char* castigator = (scorX >= tintaVictorii) ? "X A CASTIGAT SERIA!" : "0 A CASTIGAT SERIA!";
+                    Color col = (scorX >= tintaVictorii) ? BLUE : RED;
+                    DrawText(castigator, screenWidth / 2 - MeasureText(castigator, 24) / 2, 535, 24, col);
+                    DrawText("Apasa click dreapta pentru intoarcere la meniu", screenWidth / 2 - MeasureText("Apasa click dreapta pentru intoarcere la meniu", 16) / 2, 565, 16, GRAY);
+                } else {
+                    DrawText("Apasa click stanga pentru a continua", screenWidth / 2 - MeasureText("Apasa click stanga pentru a continua", 18) / 2, 535, 18, DARKGRAY);
+                    DrawText("Click dreapta: renunta", screenWidth / 2 - MeasureText("Click dreapta: renunta", 16) / 2, 565, 16, GRAY);
+                }
             }
         }
 

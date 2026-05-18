@@ -12,6 +12,11 @@ int gameState = 0;
 
 int winCell[3] = {-1, -1, -1};
 
+// scor
+int scorX = 0;
+int scor0 = 0;
+int tintaVictorii = 1;
+
 // indicii pentru combinatii castigatoare
 const int winLines[8][3] = {
     {0, 1, 2}, {3, 4, 5}, {6, 7, 8},
@@ -32,6 +37,9 @@ void checkWin(void) {
             winCell[0] = a;
             winCell[1] = b;
             winCell[2] = c;
+            // scor
+            if (gameState == 1) scorX++;
+            if (gameState == 2) scor0++;
             return;
         }
     }
@@ -62,6 +70,12 @@ void resetGame(void) {
     winCell[0] = -1;
     winCell[1] = -1;
     winCell[2] = -1;
+}
+
+void resetSeries(void) {
+    resetGame();
+    scorX = 0;
+    scor0 = 0;
 }
 
 void placeSymbol(int index) {
