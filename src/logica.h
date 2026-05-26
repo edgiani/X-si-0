@@ -1,6 +1,8 @@
 #ifndef logica_h
 #define logica_h
 
+#include <stdbool.h>
+
 // starea a jocului
 extern int board[9];
 extern int currentPlayer;
@@ -21,5 +23,14 @@ void placeSymbol(int index);
 
 // functii AI
 void makeAIMove(void);
+
+// variabile pentru modul extrem
+extern bool isExtrem;
+extern int extremBoard[9][9];
+extern int extremMainBoard[9];
+extern int extremActiveBoard; // -1 pentru oricare
+
+// functii pentru modul extrem
+void placeSymbolExtrem(int bigIndex, int smallIndex);
 
 #endif
